@@ -25,3 +25,26 @@ Funcionalidade: Login no SYSMMA
     Quando faço login com credenciais válidas
     E saio do sistema
     Então devo voltar para a tela de login
+
+  @vazio
+  Esquema do Cenário: Login com campo obrigatório vazio
+    Quando faço login com e-mail "<email>" e senha "<senha>"
+    Então devo ver a mensagem "<mensagem>"
+
+    Exemplos:
+      | email                  | senha    | mensagem                  |
+      |                        |          | Preencha o campo email    |
+      |                        |          | Preencha o campo password |
+      | qa.naoexiste@teste.com |          | Preencha o campo password |
+      |                        | senha123 | Preencha o campo email    |
+
+  @seguranca
+  Cenário: Senha digitada fica escondida
+    Quando digito a senha "senha123"
+    Então a senha deve ficar escondida
+
+  @seguranca
+  Cenário: Acessar página interna sem estar logado
+    Quando acesso a página "/dashboard" sem estar logado
+    Então devo ver a mensagem "Necessário fazer login para acessar essa área"
+    E devo voltar para a tela de login

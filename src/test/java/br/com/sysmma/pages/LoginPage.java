@@ -22,4 +22,13 @@ public class LoginPage extends BasePage {
     }
 
     public Locator campoEmail() { return campoEmail; }
+
+    public void digitarSenha(String senha) { campoSenha.fill(senha); }
+
+    public Locator campoSenha() { return campoSenha; }
+
+    public void acessar(String caminho) {
+        page.navigate(ConfigReader.get("base.url") + caminho);
+    }
+
 }

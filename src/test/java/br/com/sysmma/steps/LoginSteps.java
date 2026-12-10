@@ -47,4 +47,26 @@ public class LoginSteps {
 
     @Então("devo voltar para a tela de login")
     public void voltouAoLogin() { assertThat(login().campoEmail()).isVisible(); }
+
+
+    @Quando("digito a senha {string}")
+    public void digitarSenha(String senha) { login().digitarSenha(senha); }
+
+    @Então("a senha deve ficar escondida")
+    public void senhaEscondida() {
+        assertThat(login().campoSenha()).hasAttribute("type", "password");
+    }
+
+    @Quando("acesso a página {string} sem estar logado")
+    public void acessarSemLogin(String caminho) { login().acessar(caminho); }
+
+
+
+
+
+
+
+
+
+
 }
