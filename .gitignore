@@ -1,0 +1,6 @@
+target/
+src/test/resources/secrets.properties
+*.log
+test-results/
+.DS_Store
+Thumbs.db
