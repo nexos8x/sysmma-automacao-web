@@ -4,3 +4,4 @@ src/test/resources/secrets.properties
 test-results/
 .DS_Store
 Thumbs.db
+auth.json

@@ -4,6 +4,7 @@ import br.com.sysmma.utils.ConfigReader;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.WaitUntilState;
 
 public class LoginPage extends BasePage {
     private final Locator campoEmail = page.getByPlaceholder("Digite seu e-mail");
@@ -11,8 +12,12 @@ public class LoginPage extends BasePage {
     private final Locator botaoEntrar = page.getByRole(AriaRole.BUTTON,
             new Page.GetByRoleOptions().setName("Entrar"));
 
-    public void abrir() {
-        page.navigate(ConfigReader.get("base.url") + "/login");
+    public void abrir() { acessar("/login"); }
+
+// Espera só o HTML, não imagens/fontes
+    public void acessar(String caminho) {
+        page.navigate(ConfigReader.get("base.url") + caminho,
+                new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
     }
 
     public void entrar(String email, String senha) {
@@ -21,14 +26,9 @@ public class LoginPage extends BasePage {
         botaoEntrar.click();
     }
 
-    public Locator campoEmail() { return campoEmail; }
-
     public void digitarSenha(String senha) { campoSenha.fill(senha); }
 
+    public Locator campoEmail() { return campoEmail; }
+
     public Locator campoSenha() { return campoSenha; }
-
-    public void acessar(String caminho) {
-        page.navigate(ConfigReader.get("base.url") + caminho);
-    }
-
 }

@@ -18,6 +18,13 @@ public class LoginSteps {
     @Dado("que estou na tela de login")
     public void abrirLogin() { login().abrir(); }
 
+    @Dado("que estou logado no sistema")
+    public void estouLogado() {
+        login().abrir();
+        loginValido();
+        assertThat(dashboard().menuUsuario()).isVisible();
+    }
+
     @Quando("faço login com credenciais válidas")
     public void loginValido() {
         login().entrar(ConfigReader.get("login.usuario"), ConfigReader.get("login.senha"));
@@ -30,6 +37,12 @@ public class LoginSteps {
 
     @Quando("faço login com e-mail {string} e senha {string}")
     public void loginCom(String email, String senha) { login().entrar(email, senha); }
+
+    @Quando("digito a senha {string}")
+    public void digitarSenha(String senha) { login().digitarSenha(senha); }
+
+    @Quando("acesso a página {string} sem estar logado")
+    public void acessarSemLogin(String caminho) { login().acessar(caminho); }
 
     @Quando("saio do sistema")
     public void sair() { dashboard().sair(); }
@@ -48,25 +61,8 @@ public class LoginSteps {
     @Então("devo voltar para a tela de login")
     public void voltouAoLogin() { assertThat(login().campoEmail()).isVisible(); }
 
-
-    @Quando("digito a senha {string}")
-    public void digitarSenha(String senha) { login().digitarSenha(senha); }
-
     @Então("a senha deve ficar escondida")
     public void senhaEscondida() {
         assertThat(login().campoSenha()).hasAttribute("type", "password");
     }
-
-    @Quando("acesso a página {string} sem estar logado")
-    public void acessarSemLogin(String caminho) { login().acessar(caminho); }
-
-
-
-
-
-
-
-
-
-
 }

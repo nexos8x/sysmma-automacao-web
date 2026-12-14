@@ -7,11 +7,16 @@ public class Hooks {
     @Before
     public void setUp() { PlaywrightFactory.start(); }
 
+// Print na falha (sem travar se a página estiver lenta)
     @After(order = 30000)
     public void tirarPrintSeFalhou(Scenario scenario) {
         if (scenario.isFailed() && PlaywrightFactory.getPage() != null) {
-            byte[] png = PlaywrightFactory.getPage().screenshot();
-            scenario.attach(png, "image/png", "falha");
+            try {
+                byte[] png = PlaywrightFactory.getPage().screenshot();
+                scenario.attach(png, "image/png", "falha");
+            } catch (Exception e) {
+                System.out.println(">>> Não consegui tirar o print: " + e.getMessage());
+            }
         }
     }
 

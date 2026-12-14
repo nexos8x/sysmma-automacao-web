@@ -1,6 +1,9 @@
 package br.com.sysmma.utils;
 
 import com.microsoft.playwright.*;
+import com.microsoft.playwright.assertions.PlaywrightAssertions;
+
+import java.nio.file.Paths;
 
 public class PlaywrightFactory {
     private static Playwright playwright;
@@ -12,9 +15,22 @@ public class PlaywrightFactory {
         playwright = Playwright.create();
         boolean headless = Boolean.parseBoolean(ConfigReader.get("headless"));
         browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(headless));
-        context = browser.newContext(new Browser.NewContextOptions().setViewportSize(1366, 768));
+
+        int largura = Integer.parseInt(ConfigReader.get("viewport.largura"));
+        int altura = Integer.parseInt(ConfigReader.get("viewport.altura"));
+        Browser.NewContextOptions opcoes = new Browser.NewContextOptions().setViewportSize(largura, altura);
+
+        if (Boolean.parseBoolean(ConfigReader.get("gravar.video"))) {
+            opcoes.setRecordVideoDir(Paths.get("target/videos"));
+            opcoes.setRecordVideoSize(largura, altura);
+        }
+        context = browser.newContext(opcoes);
+
         page = context.newPage();
-        page.setDefaultTimeout(Double.parseDouble(ConfigReader.get("timeout")));
+        double timeout = Double.parseDouble(ConfigReader.get("timeout"));
+        page.setDefaultTimeout(timeout);
+        page.setDefaultNavigationTimeout(timeout * 2); // abrir página: 30 s
+        PlaywrightAssertions.setDefaultAssertionTimeout(timeout);
     }
 
     public static Page getPage() { return page; }
