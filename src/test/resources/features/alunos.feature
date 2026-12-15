@@ -48,7 +48,7 @@ Funcionalidade: Alunos da academia
     Quando clico no título da coluna "<coluna>"
     Então a coluna "<coluna>" deve inverter a ordem
 
-    @investigar
+    
     Exemplos:
       | coluna             |
       | Número de registro |
@@ -81,3 +81,10 @@ Funcionalidade: Alunos da academia
     Quando abro o cadastro de aluno
     E clico em voltar
     Então devo voltar para a lista de alunos
+
+  @busca @bug
+  Cenário: Botão X limpa a busca
+    Quando busco pelo nome do primeiro aluno da lista
+    E clico no X do campo Buscar
+    Então o campo Buscar deve ficar vazio
+    E a lista deve voltar a mostrar todos os alunos

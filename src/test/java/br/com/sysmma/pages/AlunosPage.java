@@ -121,4 +121,11 @@ public class AlunosPage extends BasePage {
     }
 
     public void abrirCadastro() { botaoCadastrar.click(); }
+
+// X do navegador: clica na ponta direita do Buscar
+    public void clicarNoXDaBusca() {
+        BoundingBox caixa = campoBuscar.boundingBox();
+        campoBuscar.click(new Locator.ClickOptions().setPosition(caixa.width - 12, caixa.height / 2));
+    }
+
 }

@@ -201,4 +201,10 @@ public class AlunosSteps {
 
     @Então("devo voltar para a lista de alunos")
     public void voltouParaLista() { assertThat(alunos().campoBuscar()).isVisible(); }
+
+    @Quando("clico no X do campo Buscar")
+    public void clicarNoX() { alunos().clicarNoXDaBusca(); }
+
+    @Então("o campo Buscar deve ficar vazio")
+    public void buscaVazia() { assertThat(alunos().campoBuscar()).hasValue(""); }
 }
