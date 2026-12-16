@@ -128,4 +128,13 @@ public class AlunosPage extends BasePage {
         campoBuscar.click(new Locator.ClickOptions().setPosition(caixa.width - 12, caixa.height / 2));
     }
 
+    // Remover aluno = cancela a matrícula (abre um confirm do navegador -> aceita)
+    public void removerAluno(String nome) {
+        buscar(nome);
+        Locator linha = linhas.filter(new Locator.FilterOptions().setHasText(nome));
+        page.onceDialog(dialogo -> dialogo.accept());
+        linha.getByText("Remover aluno").click();
+        page.waitForLoadState();
+    }
+
 }

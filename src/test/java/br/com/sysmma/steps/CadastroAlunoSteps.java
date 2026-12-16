@@ -4,13 +4,16 @@ import br.com.sysmma.pages.AlunosPage;
 import br.com.sysmma.pages.CadastroAlunoPage;
 import br.com.sysmma.utils.GeradorDados;
 import com.microsoft.playwright.assertions.LocatorAssertions;
+import io.cucumber.java.After;
+import io.cucumber.java.Scenario;
 import io.cucumber.java.pt.*;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 public class CadastroAlunoSteps {
-// Nome único do aluno criado (pra achar e apagar depois)
+// Nome único do aluno criado (pra achar e remover depois)
     private String nomeCadastrado;
+    private boolean removido = false;
 
     private AlunosPage alunos() { return new AlunosPage(); }
     private CadastroAlunoPage cadastro() { return new CadastroAlunoPage(); }
@@ -49,5 +52,33 @@ public class CadastroAlunoSteps {
         alunos().buscar(nomeCadastrado);
         assertThat(alunos().primeiraLinha()).containsText(nomeCadastrado,
                 new LocatorAssertions.ContainsTextOptions().setIgnoreCase(true));
+    }
+
+    @Quando("removo o aluno cadastrado")
+    public void removerAluno() {
+        alunos().abrirDireto();
+        alunos().removerAluno(nomeCadastrado);
+        removido = true;
+    }
+
+// Depois de remover, a busca nos Ativos não acha mais
+    @Então("o aluno cadastrado não deve aparecer na lista de ativos")
+    public void alunoSaiuDaLista() {
+        alunos().abrirDireto();
+        alunos().buscar(nomeCadastrado);
+        assertThat(alunos().primeiraLinha()).containsText("No matching records found");
+    }
+
+// Se o teste falhou depois de criar o aluno -> remove pra não acumular
+    @After(value = "@cadastro-aluno", order = 20000)
+    public void limparSeFalhou(Scenario scenario) {
+        if (!scenario.isFailed() || nomeCadastrado == null || removido) return;
+        try {
+            alunos().abrirDireto();
+            alunos().removerAluno(nomeCadastrado);
+            System.out.println(">>> Limpeza: removido " + nomeCadastrado);
+        } catch (Exception e) {
+            System.out.println(">>> Limpeza falhou, remova na mão: " + nomeCadastrado + " (" + e.getMessage() + ")");
+        }
     }
 }
