@@ -137,4 +137,10 @@ public class AlunosPage extends BasePage {
         page.waitForLoadState();
     }
 
+// Lápis da linha: o único link que termina com /edit
+    public void abrirEdicao(String nome) {
+        buscar(nome);
+        Locator linha = linhas.filter(new Locator.FilterOptions().setHasText(nome));
+        linha.locator("a[href$='/edit']").click();
+    }
 }

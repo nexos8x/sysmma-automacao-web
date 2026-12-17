@@ -99,4 +99,12 @@ public class CadastroAlunoPage extends BasePage {
     public void voltar() { botaoVoltar.click(); }
 
     public int quantidadeDeCamposInvalidos() { return camposInvalidos.count(); }
+
+    private final Locator mensagemAlterado = page.getByText("alterado com sucesso");
+
+    public void alterarAltura(String alturaCm) { altura.fill(alturaCm); }
+
+    public Locator altura() { return altura; }
+
+    public Locator mensagemAlterado() { return mensagemAlterado; }
 }

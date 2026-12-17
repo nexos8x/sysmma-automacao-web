@@ -69,6 +69,27 @@ public class CadastroAlunoSteps {
         assertThat(alunos().primeiraLinha()).containsText("No matching records found");
     }
 
+// Edição
+    @Quando("abro a edição do aluno cadastrado")
+    public void abrirEdicao() {
+        alunos().abrirDireto();
+        alunos().abrirEdicao(nomeCadastrado);
+        assertThat(cadastro().primeiroNome()).isVisible();
+    }
+
+    @Quando("altero a altura para {string} cm")
+    public void alterarAltura(String alturaCm) { cadastro().alterarAltura(alturaCm); }
+
+    @Então("devo ver a mensagem de aluno alterado com sucesso")
+    public void verAlterado() { assertThat(cadastro().mensagemAlterado()).isVisible(); }
+
+// Reabre a edição e confere se o valor ficou salvo
+    @Então("a altura do aluno deve ser {string} cm")
+    public void conferirAltura(String alturaCm) {
+        abrirEdicao();
+        assertThat(cadastro().altura()).hasValue(alturaCm);
+    }
+
 // Se o teste falhou depois de criar o aluno -> remove pra não acumular
     @After(value = "@cadastro-aluno", order = 20000)
     public void limparSeFalhou(Scenario scenario) {
