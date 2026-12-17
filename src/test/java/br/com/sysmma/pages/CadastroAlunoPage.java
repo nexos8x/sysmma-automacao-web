@@ -77,15 +77,30 @@ public class CadastroAlunoPage extends BasePage {
         graduacao.selectOption(valor);
     }
 
-// Campo com máscara: digita devagar e confere se o campo ficou com os mesmos números
+// Campo com máscara: digita devagar, confere e tenta de novo se a máscara perder alguma tecla
     private void digitar(Locator campo, String texto) {
-        campo.fill("");
-        campo.pressSequentially(texto, new Locator.PressSequentiallyOptions().setDelay(80));
-        String noCampo = campo.inputValue().replaceAll("\\D", "");
         String esperado = texto.replaceAll("\\D", "");
-        if (!noCampo.equals(esperado)) {
-            throw new AssertionError("Campo ficou com '" + campo.inputValue() + "', esperado '" + texto + "'");
+        for (int tentativa = 1; tentativa <= 3; tentativa++) {
+            campo.click();
+            campo.press("Control+A");
+            campo.press("Delete");
+            campo.pressSequentially(texto, new Locator.PressSequentiallyOptions().setDelay(100));
+            if (campo.inputValue().replaceAll("\\D", "").equals(esperado)) return;
+            page.waitForTimeout(300); // dá um respiro pra máscara antes de tentar de novo
         }
+        throw new AssertionError("Campo ficou com '" + campo.inputValue() + "', esperado '" + texto + "'");
+    }
+
+    // Troca um campo depois de preencher tudo certo
+    public void trocarTelefone(String numero) { digitar(telefone, numero); }
+
+    public void trocarCpf(String numero) { digitar(cpf, numero); }
+
+    public void trocarNascimentoResponsavel(String data) { digitar(nascimentoResponsavel, data); }
+
+// Pergunta ao navegador se o telefone ficou inválido
+    public boolean telefoneInvalido() {
+        return (Boolean) telefone.evaluate("el => !el.validity.valid");
     }
 
     public Locator primeiroNome() { return primeiroNome; }

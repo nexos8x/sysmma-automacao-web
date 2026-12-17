@@ -3,12 +3,20 @@ package br.com.sysmma.steps;
 import br.com.sysmma.pages.AlunosPage;
 import br.com.sysmma.pages.CadastroAlunoPage;
 import br.com.sysmma.utils.GeradorDados;
+import br.com.sysmma.utils.PlaywrightFactory;
+import com.microsoft.playwright.Page;
 import com.microsoft.playwright.assertions.LocatorAssertions;
+import com.microsoft.playwright.options.LoadState;
+import br.com.sysmma.utils.PlaywrightFactory;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.LoadState;
 import io.cucumber.java.After;
 import io.cucumber.java.Scenario;
 import io.cucumber.java.pt.*;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CadastroAlunoSteps {
 // Nome único do aluno criado (pra achar e remover depois)
@@ -89,6 +97,40 @@ public class CadastroAlunoSteps {
         abrirEdicao();
         assertThat(cadastro().altura()).hasValue(alturaCm);
     }
+
+
+// Formulário: troca um campo por um valor errado
+    @Quando("troco o telefone do aluno para {string}")
+    public void trocarTelefone(String numero) { cadastro().trocarTelefone(numero); }
+
+    @Quando("troco o CPF do aluno para {string}")
+    public void trocarCpf(String numero) { cadastro().trocarCpf(numero); }
+
+    @Quando("troco a data de nascimento do responsável para {string}")
+    public void trocarNascimentoResponsavel(String data) { cadastro().trocarNascimentoResponsavel(data); }
+
+    @Então("o telefone do aluno deve ficar inválido")
+    public void telefoneInvalido() {
+        assertTrue(cadastro().telefoneInvalido(), "O navegador aceitou o telefone");
+    }
+
+// Não salvou = o nome único não aparece na lista
+    @Então("o aluno não deve ser cadastrado")
+    public void alunoNaoCadastrado() {
+        alunos().abrirDireto();
+        alunos().buscar(nomeCadastrado);
+        assertThat(alunos().primeiraLinha()).containsText("No matching records found");
+    }
+
+
+    // Espera a página responder e confere que o texto NÃO aparece
+    @Então("não devo ver a mensagem {string}")
+    public void naoVerMensagem(String mensagem) {
+        Page page = PlaywrightFactory.getPage();
+        page.waitForLoadState(LoadState.NETWORKIDLE);
+        assertThat(page.getByText(mensagem)).not().isVisible();
+    }
+
 
 // Se o teste falhou depois de criar o aluno -> remove pra não acumular
     @After(value = "@cadastro-aluno", order = 20000)
