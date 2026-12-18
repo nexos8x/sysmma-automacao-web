@@ -122,3 +122,86 @@ Funcionalidade: Cadastro de aluno
     Exemplos:
       | caso            | data     |
       | 31 de fevereiro | 31022015 |
+
+  # ---------- Estresse bloco 2: CPF, RG, e-mail e telefone ----------
+
+  @estresse @cpf
+  Cenário: CPF não aceita letras
+    Quando abro o cadastro de aluno
+    E digito no CPF do aluno "abc123"
+    Então o CPF do aluno deve ficar só com números
+
+  @estresse @cpf
+  Esquema do Cenário: CPF inválido é recusado: <caso>
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade com responsável
+    E digito no CPF do aluno "<cpf>"
+    E salvo o cadastro
+    Então o aluno não deve ser cadastrado
+
+    Exemplos:
+      | caso                    | cpf         |
+      | todos os dígitos iguais | 11111111111 |
+      | incompleto              | 123456      |
+
+  @estresse @rg
+  Cenário: RG com sigla de estado é aceito
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade com responsável
+    E troco o RG do aluno para "MG-12.345.678"
+    E salvo o cadastro
+    Então devo ver a mensagem de aluno cadastrado com sucesso
+    E o aluno cadastrado deve aparecer na lista
+    Quando removo o aluno cadastrado
+    Então o aluno cadastrado não deve aparecer na lista de ativos
+
+  @estresse @email
+  Esquema do Cenário: E-mail inválido é recusado: <caso>
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade com responsável
+    E troco o e-mail do aluno para "<email>"
+    E salvo o cadastro
+    Então o aluno não deve ser cadastrado
+
+    Exemplos:
+      | caso                  | email                |
+      | sem arroba            | qa.aluno.example.com |
+      | sem domínio           | qa.aluno@            |
+      | com espaço            | qa aluno@example.com |
+      | sem nome antes do @   | @example.com         |
+
+  @estresse @email
+  Cenário: E-mail em letras maiúsculas é aceito
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade com responsável
+    E troco o e-mail do aluno para letras maiúsculas
+    E salvo o cadastro
+    Então devo ver a mensagem de aluno cadastrado com sucesso
+    E o aluno cadastrado deve aparecer na lista
+    Quando removo o aluno cadastrado
+    Então o aluno cadastrado não deve aparecer na lista de ativos
+
+  @estresse @telefone
+  Cenário: Telefone não aceita letras
+    Quando abro o cadastro de aluno
+    E digito no telefone do aluno "abc51999990000"
+    Então o telefone do aluno deve ficar só com números
+
+  @estresse @telefone
+  Cenário: Telefone fixo com 10 dígitos é aceito
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade com responsável
+    E troco o telefone do aluno para "5133334444"
+    E salvo o cadastro
+    Então devo ver a mensagem de aluno cadastrado com sucesso
+    E o aluno cadastrado deve aparecer na lista
+    Quando removo o aluno cadastrado
+    Então o aluno cadastrado não deve aparecer na lista de ativos
+
+  @estresse @telefone @bug
+  Cenário: Telefone com DDD 00 é recusado
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade com responsável
+    E digito no telefone do aluno "00999990000"
+    E salvo o cadastro
+    Então o aluno não deve ser cadastrado

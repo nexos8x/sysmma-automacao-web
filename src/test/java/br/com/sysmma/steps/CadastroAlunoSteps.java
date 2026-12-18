@@ -11,6 +11,8 @@ import io.cucumber.java.After;
 import io.cucumber.java.Scenario;
 import io.cucumber.java.pt.*;
 
+import java.util.regex.Pattern;
+
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -18,6 +20,9 @@ public class CadastroAlunoSteps {
 // Carimbo único (data-hora) no sobrenome -> busca, confere e remove por ele
     private String carimbo;
     private boolean removido = false;
+
+// Só números e a pontuação da máscara -> nenhuma letra
+    private static final Pattern SO_NUMEROS = Pattern.compile("^[\\d().\\s-]+$");
 
     private AlunosPage alunos() { return new AlunosPage(); }
     private CadastroAlunoPage cadastro() { return new CadastroAlunoPage(); }
@@ -130,6 +135,31 @@ public class CadastroAlunoSteps {
 
     @Quando("troco a data de nascimento do aluno para {string}")
     public void trocarNascimentoAluno(String data) { cadastro().trocarNascimentoAluno(traduzir(data)); }
+
+// Estresse bloco 2: digita sem conferir -> a máscara decide o que fica
+    @Quando("digito no CPF do aluno {string}")
+    public void digitarCpf(String valor) { cadastro().trocarCpfSemConferir(valor); }
+
+    @Quando("digito no telefone do aluno {string}")
+    public void digitarTelefone(String valor) { cadastro().trocarTelefoneSemConferir(valor); }
+
+    @Então("o CPF do aluno deve ficar só com números")
+    public void cpfSoNumeros() { assertThat(cadastro().cpf()).hasValue(SO_NUMEROS); }
+
+    @Então("o telefone do aluno deve ficar só com números")
+    public void telefoneSoNumeros() { assertThat(cadastro().telefone()).hasValue(SO_NUMEROS); }
+
+    @Quando("troco o RG do aluno para {string}")
+    public void trocarRg(String valor) { cadastro().trocarRg(traduzir(valor)); }
+
+    @Quando("troco o e-mail do aluno para {string}")
+    public void trocarEmail(String valor) { cadastro().trocarEmail(traduzir(valor)); }
+
+// Mesmo e-mail único, só que em maiúsculas
+    @Quando("troco o e-mail do aluno para letras maiúsculas")
+    public void trocarEmailMaiusculo() {
+        cadastro().trocarEmail(("qa.aluno." + carimbo + "@example.com").toUpperCase());
+    }
 
 // O Cucumber apaga espaços das pontas -> códigos na tabela viram o valor real
     private String traduzir(String valor) {

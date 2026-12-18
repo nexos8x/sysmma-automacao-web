@@ -128,6 +128,19 @@ public class CadastroAlunoPage extends BasePage {
 
     public void trocarNascimentoAluno(String data) { digitarLivre(nascimento, data); }
 
+// Estresse bloco 2: CPF, RG, e-mail e telefone
+    public void trocarCpfSemConferir(String valor) { digitarLivre(cpf, valor); }
+
+    public void trocarTelefoneSemConferir(String valor) { digitarLivre(telefone, valor); }
+
+    public void trocarRg(String valor) { rg.fill(valor); }
+
+    public void trocarEmail(String valor) { email.fill(valor); }
+
+    public Locator cpf() { return cpf; }
+
+    public Locator telefone() { return telefone; }
+
 // Digita como uma pessoa, sem exigir que o campo aceite tudo
     private void digitarLivre(Locator campo, String texto) {
         campo.click();
@@ -135,5 +148,8 @@ public class CadastroAlunoPage extends BasePage {
         campo.press("Delete");
         campo.pressSequentially(texto, new Locator.PressSequentiallyOptions().setDelay(100));
     }
+
+
+    
 
 }
