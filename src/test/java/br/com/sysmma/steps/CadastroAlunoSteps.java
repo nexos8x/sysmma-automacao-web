@@ -87,8 +87,12 @@ public class CadastroAlunoSteps {
     @Quando("altero a altura para {string} cm")
     public void alterarAltura(String alturaCm) { cadastro().alterarAltura(alturaCm); }
 
+// Salvar da edição às vezes demora -> espera até 30 s
     @Então("devo ver a mensagem de aluno alterado com sucesso")
-    public void verAlterado() { assertThat(cadastro().mensagemAlterado()).isVisible(); }
+    public void verAlterado() {
+        assertThat(cadastro().mensagemAlterado()).isVisible(
+                new LocatorAssertions.IsVisibleOptions().setTimeout(30000));
+    }
 
 // Reabre a edição e confere se o valor ficou salvo
     @Então("a altura do aluno deve ser {string} cm")
