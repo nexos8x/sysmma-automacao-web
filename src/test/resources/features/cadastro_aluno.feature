@@ -69,3 +69,56 @@ Funcionalidade: Cadastro de aluno
     E troco a data de nascimento do responsável para "25362001"
     E salvo o cadastro
     Então não devo ver a mensagem "does not match the format"
+
+  @estresse
+  Esquema do Cenário: Primeiro nome inválido é recusado: <caso>
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade com responsável
+    E troco o primeiro nome do aluno para "<valor>"
+    E salvo o cadastro
+    Então o aluno não deve ser cadastrado
+
+    Exemplos:
+      | caso       | valor     |
+      | vazio      | [vazio]   |
+      | só espaços | [espaços] |
+
+    @bug
+    Exemplos:
+      | caso        | valor |
+      | só números  | 12345 |
+      | só símbolos | @#$%  |
+
+  @estresse
+  Esquema do Cenário: Primeiro nome com caracteres de nomes reais é aceito: <caso>
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade com responsável
+    E troco o primeiro nome do aluno para "<valor>"
+    E salvo o cadastro
+    Então devo ver a mensagem de aluno cadastrado com sucesso
+    E o aluno cadastrado deve aparecer na lista
+    Quando removo o aluno cadastrado
+    Então o aluno cadastrado não deve aparecer na lista de ativos
+
+    Exemplos:
+      | caso               | valor        |
+      | acento e apóstrofo | JOÃO D'ÁVILA |
+      | hífen              | ANA-MARIA    |
+
+  @estresse
+  Esquema do Cenário: Data de nascimento inválida é recusada: <caso>
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade com responsável
+    E troco a data de nascimento do aluno para "<data>"
+    E salvo o cadastro
+    Então o aluno não deve ser cadastrado
+
+    Exemplos:
+      | caso      | data     |
+      | no futuro | 01012030 |
+      | ano 1800  | 01011800 |
+
+    @bug
+    Exemplos:
+      | caso            | data     |
+      | 31 de fevereiro | 31022015 |

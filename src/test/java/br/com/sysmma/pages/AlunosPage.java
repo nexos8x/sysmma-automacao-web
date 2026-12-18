@@ -38,8 +38,9 @@ public class AlunosPage extends BasePage {
                 new Locator.GetByRoleOptions().setName(nomeExato("Escolas"))));
 
 // Alunos fica na página de Escolas
-        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions()
-                .setName(nomeExato("Alunos"))).click();
+// Várias escolas têm botão "Alunos" -> clica no da nossa escola pelo id
+        page.locator("a[href$='/academy/" + ConfigReader.get("academia.id") + "/students']").click();
+
         esperarTabelaPronta();
     }
 

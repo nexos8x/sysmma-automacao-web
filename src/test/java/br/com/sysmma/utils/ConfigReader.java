@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
-
+import br.com.sysmma.utils.ConfigReader;
 public class ConfigReader {
     private static final Properties props = new Properties();
 
@@ -32,4 +32,7 @@ public class ConfigReader {
         if (valor == null) valor = props.getProperty(key);
         return valor;
     }
+
+    
+
 }

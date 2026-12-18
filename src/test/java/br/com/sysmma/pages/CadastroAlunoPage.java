@@ -122,4 +122,18 @@ public class CadastroAlunoPage extends BasePage {
     public Locator altura() { return altura; }
 
     public Locator mensagemAlterado() { return mensagemAlterado; }
+
+// Estresse: troca o campo sem conferir (o valor pode ser recusado de propósito)
+    public void trocarPrimeiroNome(String valor) { primeiroNome.fill(valor); }
+
+    public void trocarNascimentoAluno(String data) { digitarLivre(nascimento, data); }
+
+// Digita como uma pessoa, sem exigir que o campo aceite tudo
+    private void digitarLivre(Locator campo, String texto) {
+        campo.click();
+        campo.press("Control+A");
+        campo.press("Delete");
+        campo.pressSequentially(texto, new Locator.PressSequentiallyOptions().setDelay(100));
+    }
+
 }

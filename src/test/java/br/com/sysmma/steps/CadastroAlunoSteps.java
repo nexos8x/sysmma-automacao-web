@@ -7,20 +7,16 @@ import br.com.sysmma.utils.PlaywrightFactory;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.LoadState;
-import br.com.sysmma.utils.PlaywrightFactory;
-import com.microsoft.playwright.Page;
-import com.microsoft.playwright.options.LoadState;
 import io.cucumber.java.After;
 import io.cucumber.java.Scenario;
 import io.cucumber.java.pt.*;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CadastroAlunoSteps {
-// Nome único do aluno criado (pra achar e remover depois)
-    private String nomeCadastrado;
+// Carimbo único (data-hora) no sobrenome -> busca, confere e remove por ele
+    private String carimbo;
     private boolean removido = false;
 
     private AlunosPage alunos() { return new AlunosPage(); }
@@ -29,17 +25,16 @@ public class CadastroAlunoSteps {
 // Menor de idade -> responsável obrigatório
     @Quando("preencho o cadastro de um aluno menor de idade com responsável")
     public void preencherMenor() {
-        String sobrenome = GeradorDados.carimbo();
+        carimbo = GeradorDados.carimbo();
         String cpfAluno = GeradorDados.cpf();
         String cpfResponsavel = GeradorDados.cpf();
 // E-mails únicos -> o site não aceita e-mail repetido
-        String emailAluno = "qa.aluno." + sobrenome + "@example.com";
-        String emailResponsavel = "qa.responsavel." + sobrenome + "@example.com";
-        nomeCadastrado = "QA AUTO " + sobrenome;
-        System.out.println(">>> Aluno de teste: " + nomeCadastrado
+        String emailAluno = "qa.aluno." + carimbo + "@example.com";
+        String emailResponsavel = "qa.responsavel." + carimbo + "@example.com";
+        System.out.println(">>> Aluno de teste: QA AUTO " + carimbo
                 + " | CPF aluno: " + cpfAluno + " | CPF responsável: " + cpfResponsavel);
 
-        cadastro().preencherDadosDoAluno("QA AUTO", sobrenome, "03032015", cpfAluno);
+        cadastro().preencherDadosDoAluno("QA AUTO", carimbo, "03032015", cpfAluno);
         cadastro().preencherContato(emailAluno, "51999990000");
         cadastro().preencherAntropometria("50", "150");
         cadastro().preencherResponsavel("QA Responsavel", emailResponsavel,
@@ -53,27 +48,31 @@ public class CadastroAlunoSteps {
     @Então("devo ver a mensagem de aluno cadastrado com sucesso")
     public void verSucesso() { assertThat(cadastro().mensagemSucesso()).isVisible(); }
 
-// Volta pra lista, busca pelo nome único e confere
+// Volta pra lista, busca pelo carimbo e confere
     @Então("o aluno cadastrado deve aparecer na lista")
     public void alunoNaLista() {
         alunos().abrirDireto();
-        alunos().buscar(nomeCadastrado);
-        assertThat(alunos().primeiraLinha()).containsText(nomeCadastrado,
+        alunos().buscar(carimbo);
+        assertThat(alunos().primeiraLinha()).containsText(carimbo,
                 new LocatorAssertions.ContainsTextOptions().setIgnoreCase(true));
     }
 
     @Quando("removo o aluno cadastrado")
     public void removerAluno() {
         alunos().abrirDireto();
-        alunos().removerAluno(nomeCadastrado);
+        alunos().removerAluno(carimbo);
         removido = true;
     }
 
 // Depois de remover, a busca nos Ativos não acha mais
     @Então("o aluno cadastrado não deve aparecer na lista de ativos")
-    public void alunoSaiuDaLista() {
+    public void alunoSaiuDaLista() { alunoNaoCadastrado(); }
+
+// Não salvou = o carimbo não aparece na lista
+    @Então("o aluno não deve ser cadastrado")
+    public void alunoNaoCadastrado() {
         alunos().abrirDireto();
-        alunos().buscar(nomeCadastrado);
+        alunos().buscar(carimbo);
         assertThat(alunos().primeiraLinha()).containsText("No matching records found");
     }
 
@@ -81,7 +80,7 @@ public class CadastroAlunoSteps {
     @Quando("abro a edição do aluno cadastrado")
     public void abrirEdicao() {
         alunos().abrirDireto();
-        alunos().abrirEdicao(nomeCadastrado);
+        alunos().abrirEdicao(carimbo);
         assertThat(cadastro().primeiroNome()).isVisible();
     }
 
@@ -98,7 +97,6 @@ public class CadastroAlunoSteps {
         assertThat(cadastro().altura()).hasValue(alturaCm);
     }
 
-
 // Formulário: troca um campo por um valor errado
     @Quando("troco o telefone do aluno para {string}")
     public void trocarTelefone(String numero) { cadastro().trocarTelefone(numero); }
@@ -114,16 +112,7 @@ public class CadastroAlunoSteps {
         assertTrue(cadastro().telefoneInvalido(), "O navegador aceitou o telefone");
     }
 
-// Não salvou = o nome único não aparece na lista
-    @Então("o aluno não deve ser cadastrado")
-    public void alunoNaoCadastrado() {
-        alunos().abrirDireto();
-        alunos().buscar(nomeCadastrado);
-        assertThat(alunos().primeiraLinha()).containsText("No matching records found");
-    }
-
-
-    // Espera a página responder e confere que o texto NÃO aparece
+// Espera a página responder e confere que o texto NÃO aparece
     @Então("não devo ver a mensagem {string}")
     public void naoVerMensagem(String mensagem) {
         Page page = PlaywrightFactory.getPage();
@@ -131,17 +120,36 @@ public class CadastroAlunoSteps {
         assertThat(page.getByText(mensagem)).not().isVisible();
     }
 
+// Estresse: valores extremos
+    @Quando("troco o primeiro nome do aluno para {string}")
+    public void trocarPrimeiroNome(String valor) { cadastro().trocarPrimeiroNome(traduzir(valor)); }
+
+    @Quando("troco a data de nascimento do aluno para {string}")
+    public void trocarNascimentoAluno(String data) { cadastro().trocarNascimentoAluno(traduzir(data)); }
+
+// O Cucumber apaga espaços das pontas -> códigos na tabela viram o valor real
+    private String traduzir(String valor) {
+        switch (valor) {
+            case "[vazio]": return "";
+            case "[espaços]": return "     ";
+            default: return valor;
+        }
+    }
 
 // Se o teste falhou depois de criar o aluno -> remove pra não acumular
     @After(value = "@cadastro-aluno", order = 20000)
     public void limparSeFalhou(Scenario scenario) {
-        if (!scenario.isFailed() || nomeCadastrado == null || removido) return;
+        if (!scenario.isFailed() || carimbo == null || removido) return;
         try {
             alunos().abrirDireto();
-            alunos().removerAluno(nomeCadastrado);
-            System.out.println(">>> Limpeza: removido " + nomeCadastrado);
+            alunos().buscar(carimbo);
+            if (alunos().quantidadeDeLinhas() > 0
+                    && !alunos().primeiraLinha().innerText().contains("No matching")) {
+                alunos().removerAluno(carimbo);
+                System.out.println(">>> Limpeza: removido o aluno " + carimbo);
+            }
         } catch (Exception e) {
-            System.out.println(">>> Limpeza falhou, remova na mão: " + nomeCadastrado + " (" + e.getMessage() + ")");
+            System.out.println(">>> Limpeza falhou, remova na mão o aluno " + carimbo + " (" + e.getMessage() + ")");
         }
     }
 }
