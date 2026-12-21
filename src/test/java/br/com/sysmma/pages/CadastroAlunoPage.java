@@ -141,6 +141,13 @@ public class CadastroAlunoPage extends BasePage {
 
     public Locator telefone() { return telefone; }
 
+// Estresse bloco 3: digita tecla por tecla -> o campo decide o que fica
+    public void trocarPesoSemConferir(String valor) { digitarLivre(peso, valor); }
+
+    public void trocarAlturaSemConferir(String valor) { digitarLivre(altura, valor); }
+
+    public Locator peso() { return peso; }
+
 // Digita como uma pessoa, sem exigir que o campo aceite tudo
     private void digitarLivre(Locator campo, String texto) {
         campo.click();
@@ -148,8 +155,5 @@ public class CadastroAlunoPage extends BasePage {
         campo.press("Delete");
         campo.pressSequentially(texto, new Locator.PressSequentiallyOptions().setDelay(100));
     }
-
-
-    
 
 }

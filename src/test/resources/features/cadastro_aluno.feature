@@ -205,3 +205,75 @@ Funcionalidade: Cadastro de aluno
     E digito no telefone do aluno "00999990000"
     E salvo o cadastro
     Então o aluno não deve ser cadastrado
+
+  # ---------- Estresse bloco 3: peso, altura e responsável ----------
+
+  @estresse @peso
+  Cenário: Peso não aceita sinal de menos nem letras
+    Quando abro o cadastro de aluno
+    E digito no peso do aluno "-50abc"
+    Então o peso do aluno deve ficar "50"
+
+  @estresse @peso @bug
+  Cenário: Peso com vírgula não vira outro número
+    Quando abro o cadastro de aluno
+    E digito no peso do aluno "72,5"
+    Então o peso do aluno não deve ficar "725"
+
+  @estresse @peso
+  Esquema do Cenário: Peso impossível é recusado: <caso>
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade com responsável
+    E digito no peso do aluno "<peso>"
+    E salvo o cadastro
+    Então o aluno não deve ser cadastrado
+
+    @bug
+    Exemplos:
+      | caso     | peso |
+      | zero     | 0    |
+      | absurdo  | 999  |
+
+  @estresse @altura
+  Esquema do Cenário: Altura impossível é recusada: <caso>
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade com responsável
+    E digito na altura do aluno "<altura>"
+    E salvo o cadastro
+    Então o aluno não deve ser cadastrado
+
+    Exemplos:
+      | caso     | altura |
+      | absurda  | 99999  |
+
+    @bug
+    Exemplos:
+      | caso     | altura |
+      | zero     | 0      |
+
+  @estresse @responsavel
+  Cenário: Adulto sem responsável é cadastrado
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno adulto sem responsável
+    E salvo o cadastro
+    Então devo ver a mensagem de aluno cadastrado com sucesso
+    E o aluno cadastrado deve aparecer na lista
+    Quando removo o aluno cadastrado
+    Então o aluno cadastrado não deve aparecer na lista de ativos
+
+  @estresse @responsavel
+  Cenário: Menor sem responsável é recusado
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno menor de idade sem responsável
+    E salvo o cadastro
+    Então o aluno não deve ser cadastrado
+
+  @estresse @responsavel
+  Cenário: Aluno que faz 18 anos hoje não precisa de responsável
+    Quando abro o cadastro de aluno
+    E preencho o cadastro de um aluno que faz 18 anos hoje sem responsável
+    E salvo o cadastro
+    Então devo ver a mensagem de aluno cadastrado com sucesso
+    E o aluno cadastrado deve aparecer na lista
+    Quando removo o aluno cadastrado
+    Então o aluno cadastrado não deve aparecer na lista de ativos

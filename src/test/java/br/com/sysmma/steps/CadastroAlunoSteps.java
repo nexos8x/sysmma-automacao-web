@@ -11,6 +11,8 @@ import io.cucumber.java.After;
 import io.cucumber.java.Scenario;
 import io.cucumber.java.pt.*;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -27,23 +29,50 @@ public class CadastroAlunoSteps {
     private AlunosPage alunos() { return new AlunosPage(); }
     private CadastroAlunoPage cadastro() { return new CadastroAlunoPage(); }
 
+// Parte comum a todo cadastro: dados, contato e antropometria
+    private void preencherBase(String dataNascimento) {
+        carimbo = GeradorDados.carimbo();
+        String cpfAluno = GeradorDados.cpf();
+// E-mail único -> o site não aceita e-mail repetido
+        String emailAluno = "qa.aluno." + carimbo + "@example.com";
+        System.out.println(">>> Aluno de teste: QA AUTO " + carimbo + " | CPF aluno: " + cpfAluno);
+
+        cadastro().preencherDadosDoAluno("QA AUTO", carimbo, dataNascimento, cpfAluno);
+        cadastro().preencherContato(emailAluno, "51999990000");
+        cadastro().preencherAntropometria("50", "150");
+    }
+
 // Menor de idade -> responsável obrigatório
     @Quando("preencho o cadastro de um aluno menor de idade com responsável")
     public void preencherMenor() {
-        carimbo = GeradorDados.carimbo();
-        String cpfAluno = GeradorDados.cpf();
+        preencherBase("03032015");
         String cpfResponsavel = GeradorDados.cpf();
-// E-mails únicos -> o site não aceita e-mail repetido
-        String emailAluno = "qa.aluno." + carimbo + "@example.com";
         String emailResponsavel = "qa.responsavel." + carimbo + "@example.com";
-        System.out.println(">>> Aluno de teste: QA AUTO " + carimbo
-                + " | CPF aluno: " + cpfAluno + " | CPF responsável: " + cpfResponsavel);
+        System.out.println(">>> CPF responsável: " + cpfResponsavel);
 
-        cadastro().preencherDadosDoAluno("QA AUTO", carimbo, "03032015", cpfAluno);
-        cadastro().preencherContato(emailAluno, "51999990000");
-        cadastro().preencherAntropometria("50", "150");
         cadastro().preencherResponsavel("QA Responsavel", emailResponsavel,
                 "51999990001", cpfResponsavel, "25121990");
+        cadastro().escolherPrimeiraGraduacao();
+    }
+
+// Estresse bloco 3: cadastro sem preencher o responsável
+    @Quando("preencho o cadastro de um aluno adulto sem responsável")
+    public void preencherAdulto() {
+        preencherBase("01011990");
+        cadastro().escolherPrimeiraGraduacao();
+    }
+
+    @Quando("preencho o cadastro de um aluno menor de idade sem responsável")
+    public void preencherMenorSemResponsavel() {
+        preencherBase("03032015");
+        cadastro().escolherPrimeiraGraduacao();
+    }
+
+// Limite: faz 18 anos hoje -> já é adulto (data calculada no dia do teste)
+    @Quando("preencho o cadastro de um aluno que faz 18 anos hoje sem responsável")
+    public void preencherFaz18Hoje() {
+        String data = LocalDate.now().minusYears(18).format(DateTimeFormatter.ofPattern("ddMMyyyy"));
+        preencherBase(data);
         cadastro().escolherPrimeiraGraduacao();
     }
 
@@ -160,6 +189,19 @@ public class CadastroAlunoSteps {
     public void trocarEmailMaiusculo() {
         cadastro().trocarEmail(("qa.aluno." + carimbo + "@example.com").toUpperCase());
     }
+
+// Estresse bloco 3: peso e altura
+    @Quando("digito no peso do aluno {string}")
+    public void digitarPeso(String valor) { cadastro().trocarPesoSemConferir(valor); }
+
+    @Quando("digito na altura do aluno {string}")
+    public void digitarAltura(String valor) { cadastro().trocarAlturaSemConferir(valor); }
+
+    @Então("o peso do aluno deve ficar {string}")
+    public void pesoFicou(String valor) { assertThat(cadastro().peso()).hasValue(valor); }
+
+    @Então("o peso do aluno não deve ficar {string}")
+    public void pesoNaoFicou(String valor) { assertThat(cadastro().peso()).not().hasValue(valor); }
 
 // O Cucumber apaga espaços das pontas -> códigos na tabela viram o valor real
     private String traduzir(String valor) {
